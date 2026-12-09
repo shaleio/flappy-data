@@ -30,7 +30,7 @@ stratahq-module/
 
 ```bash
 unset AWS_ACCESS_KEY_ID AWS_SECRET_ACCESS_KEY AWS_SESSION_TOKEN
-export AWS_PROFILE=AdministratorAccess-968077439131   # StrataHQ
+export AWS_PROFILE=<your StrataHQ profile>
 aws sso login --profile "$AWS_PROFILE"
 
 bash stratahq/stratahq/seed/publish_module.sh --dir <path>/flappy-data/stratahq-module
