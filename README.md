@@ -21,9 +21,9 @@ flappy-data/
 ├── extensibility-playground.json    # schema-valid dashboard: explanation tile + game tile
 ├── LICENSE                          # MIT
 ├── README.md                        # this file
-├── enterprise/                      # register it directly in an existing install (no publish)
+├── platform/                        # register it directly in an existing install (no publish)
 │   ├── flappy-data.module.json      #   schema-valid app manifest (multi_page_app)
-│   └── register-enterprise-app.sh   #   uploads module.json to S3 + writes the registry row
+│   └── register-platform-app.sh     #   uploads module.json to S3 + writes the registry row
 └── stratahq-module/                 # the "no-kidding" provisionable StrataHQ module
     ├── stratabi-module.json         #   install manifest (runner): state_key, delivery, perms
     ├── module.json                  #   app manifest (uploaded to S3 by the tofu)
@@ -35,7 +35,7 @@ flappy-data/
 Three levels of integration, smallest to largest:
 
 1. **A dashboard tile** — `extensibility-playground.json`, loadable as-is.
-2. **A registered app (direct)** — `enterprise/` puts the app in an existing install's registry +
+2. **A registered app (direct)** — `platform/` puts the app in an existing install's registry +
    S3 so it shows under the navbar **Apps** button, no module pipeline.
 3. **A provisionable module** — `stratahq-module/` publishes to StrataHQ, is entitlement-gated,
    and installs with `stratactl install flappy-data`. See its README.
@@ -46,7 +46,7 @@ Three levels of integration, smallest to largest:
 |------|-----------|
 | `flappy-data.html` | The complete, self-contained game. HTML + CSS + vanilla JS, one file, no dependencies, no network. The Shaleio logo is embedded as a `data:` URI. |
 | `extensibility-playground.json` | A schema-valid StrataBI dashboard with two tiles: a `markdown` explanation and the `raw_html` game. |
-| `enterprise/`, `stratahq-module/` | Register it as an app, or publish it as a real module (see "Also available as an App" below). |
+| `platform/`, `stratahq-module/` | Register it as an app, or publish it as a real module (see "Also available as an App" below). |
 | `LICENSE` | MIT. |
 
 ## The architectural point
@@ -139,22 +139,22 @@ Apps are discovered in **two layers**, and both are wired:
    fallback: when no registry is configured, the modal lists the bundled apps and the route
    renders them without S3. Ships in the demo image — nothing else to do.
 
-2. **Enterprise (real registry + S3).** A normal install has the registry table and system
-   bucket, so register it the normal way with `enterprise/register-enterprise-app.sh`:
+2. **StrataBI Platform (real registry + S3).** A normal install has the registry table and system
+   bucket, so register it the normal way with `platform/register-platform-app.sh`:
 
    ```bash
    STRATABI_SYSTEM_BUCKET=<install system bucket> \
    STRATABI_MODULE_REGISTRY_TABLE=<name_prefix>_module_registry \
-   AWS_REGION=us-east-1 ./enterprise/register-enterprise-app.sh
+   AWS_REGION=us-east-1 ./platform/register-platform-app.sh
    ```
 
-   It uploads `enterprise/flappy-data.module.json` to `s3://<bucket>/analyst/modules/flappy-data/module.json`
+   It uploads `platform/flappy-data.module.json` to `s3://<bucket>/analyst/modules/flappy-data/module.json`
    and puts a `module_type: "app"` row (hash key `module_id`) in the registry. Then it appears
-   in the enterprise Apps modal and renders at `/dashboard/apps/flappy-data` — a clean way to
+   in the Platform's Apps modal and renders at `/dashboard/apps/flappy-data` — a clean way to
    exercise the module discovery + render path end to end. (The script prints the removal
    commands too.)
 
-Code touched for the app wiring (both tiny, enterprise path unchanged):
+Code touched for the app wiring (both tiny, Platform path unchanged):
 `stratabi/core/demo_apps.py` (new bundled fallback), `stratabi/app.py` (`scan_app_modules`
 falls back to bundled when there's no registry), `stratabi/pages/dashboard.py`
 (`load_dashboard_config` tries a bundled app before S3).

@@ -56,7 +56,7 @@ aws dynamodb put-item --table-name stratahq_entitlements_prod --region us-east-1
 }'
 ```
 
-## 3. Install into the enterprise account (customer creds)
+## 3. Install into the Platform account (customer creds)
 
 ```bash
 export AWS_PROFILE=<the entitled account's profile>

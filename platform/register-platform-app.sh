@@ -1,12 +1,12 @@
 #!/usr/bin/env bash
-# Register "Flappy Data" as an APP MODULE in a StrataBI ENTERPRISE install, the normal way:
+# Register "Flappy Data" as an APP MODULE in a StrataBI Platform install, the normal way:
 #   - module.json -> system S3 bucket   (load_module_json reads it to render the app)
 #   - a row       -> module registry    (scan_app_modules lists it in the navbar Apps modal)
 # It is a UI-only app (a raw_html tile) — no Lambda, no container, no infra. Idempotent.
 #
 #   STRATABI_SYSTEM_BUCKET=<install system bucket> \
 #   STRATABI_MODULE_REGISTRY_TABLE=<name_prefix>_module_registry \
-#   AWS_REGION=us-east-1 ./register-enterprise-app.sh
+#   AWS_REGION=us-east-1 ./register-platform-app.sh
 set -euo pipefail
 : "${STRATABI_SYSTEM_BUCKET:?set to the install's system S3 bucket}"
 : "${STRATABI_MODULE_REGISTRY_TABLE:?set to <name_prefix>_module_registry}"
